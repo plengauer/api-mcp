@@ -19,6 +19,7 @@ ENV OTEL_TRACES_EXPORTER=otlp_proto_http
 ENV OTEL_METRICS_EXPORTER=otlp_proto_http
 ENV OTEL_LOGS_EXPORTER=otlp_proto_http
 ENV OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+ENV OTEL_EXPERIMENTAL_RESOURCE_DETECTORS=otel,process,os,docker,aws,azure,gcp
 
 EXPOSE 8080
 
