@@ -1,5 +1,5 @@
 fastmcp==4.2.0
-httpx2==2.18.0
+httpx2==2.18.1
 opentelemetry-distro==0.65b0
 opentelemetry-propagator-b3==1.45.2
 opentelemetry-exporter-otlp==1.44.0
