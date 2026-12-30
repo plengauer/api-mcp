@@ -215,7 +215,6 @@ jobs:
         with:
           secrets_to_redact: |-
             ${{ github.token }}
-            ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: |
           version="$(tr -d '[:space:]' < VERSION)"
