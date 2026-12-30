@@ -6,7 +6,7 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.server.providers.openapi import RouteMap, MCPType, OpenAPITool
 from mcp.types import ToolAnnotations
-from compression import CompressionMiddleware
+from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 

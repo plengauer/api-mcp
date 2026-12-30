@@ -2,7 +2,7 @@ FROM python:3.15.3-slim
 
 WORKDIR /app
 
-COPY requirements.rest.txt api-rest-mcp.py compression.py ./
+COPY requirements.rest.txt api-rest-mcp.py response_compression.py ./
 RUN pip install --no-cache-dir -r requirements.rest.txt && opentelemetry-bootstrap -a install
 
 COPY openapi.json .

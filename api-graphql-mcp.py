@@ -178,7 +178,7 @@ from urllib.parse import parse_qs
 import graphql_mcp.server as graphql_mcp_server
 from graphql_mcp.server import GraphQLMCP
 from mcp.types import ToolAnnotations
-from compression import CompressionMiddleware
+from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 

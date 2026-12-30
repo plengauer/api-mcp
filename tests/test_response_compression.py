@@ -8,7 +8,7 @@ import zstandard
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from compression import CompressionMiddleware, choose_encoding  # noqa: E402
+from response_compression import CompressionMiddleware, choose_encoding  # noqa: E402
 
 BODY = b'{"tools": "' + b"x" * 100_000 + b'"}'
 
