@@ -1,12 +1,12 @@
-"""Download an OpenAPI spec and apply every fix the REST MCP server needs.
+"""Read an OpenAPI spec and apply every fix the REST MCP server needs.
 
-Runs in CI (see .github/workflows/publish.yml) so the fixed spec can be baked
-into the REST container at build time instead of being downloaded and fixed
-on every container start.
+Runs in a build stage of Dockerfile.rest so the fixed spec is baked into the
+REST container at build time instead of being downloaded and fixed on every
+container start.
 
 Usage: python3 scripts/prepare-openapi-spec.py <spec-url> <output-path>
 
-Only uses the Python standard library so it runs on a plain CI runner.
+Only uses the Python standard library, so the build stage installs nothing.
 """
 import json
 import sys
