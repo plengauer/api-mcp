@@ -4,6 +4,7 @@ A tools/list response of these servers is several MB, and the hosting platform
 bills every byte sent. Only successful application/json responses are
 compressed, so event streams are never buffered and error bodies stay readable.
 """
+
 import asyncio
 import gzip
 
@@ -15,7 +16,9 @@ MINIMUM_SIZE = 1024
 
 def _zstd(body):
     # HTTP clients need not accept a window above 8 MB (RFC 9659).
-    params = zstandard.ZstdCompressionParameters.from_level(19, source_size=len(body), window_log=23)
+    params = zstandard.ZstdCompressionParameters.from_level(
+        19, source_size=len(body), window_log=23
+    )
     return zstandard.ZstdCompressor(compression_params=params).compress(body)
 
 
@@ -51,7 +54,9 @@ class CompressionMiddleware:
         encoding = None
         if scope["type"] == "http":
             headers = {name.lower(): value for name, value in scope.get("headers", [])}
-            encoding = choose_encoding(headers.get(b"accept-encoding", b"").decode("latin-1"))
+            encoding = choose_encoding(
+                headers.get(b"accept-encoding", b"").decode("latin-1")
+            )
         if encoding is None:
             return await self.app(scope, receive, send)
 
@@ -61,10 +66,16 @@ class CompressionMiddleware:
         async def compressing_send(message):
             nonlocal start
             if message["type"] == "http.response.start":
-                headers = {name.lower(): value for name, value in message.get("headers", [])}
-                if (200 <= message["status"] < 300
-                        and headers.get(b"content-type", b"").startswith(b"application/json")
-                        and b"content-encoding" not in headers):
+                headers = {
+                    name.lower(): value for name, value in message.get("headers", [])
+                }
+                if (
+                    200 <= message["status"] < 300
+                    and headers.get(b"content-type", b"").startswith(
+                        b"application/json"
+                    )
+                    and b"content-encoding" not in headers
+                ):
                     start = message
                     return
             elif message["type"] == "http.response.body" and start is not None:
@@ -72,13 +83,19 @@ class CompressionMiddleware:
                 if message.get("more_body", False):
                     return
                 content = bytes(body)
-                headers = [(name, value) for name, value in start.get("headers", [])
-                           if name.lower() != b"content-length"]
+                headers = [
+                    (name, value)
+                    for name, value in start.get("headers", [])
+                    if name.lower() != b"content-length"
+                ]
                 if len(content) >= MINIMUM_SIZE:
                     # Off the event loop: large bodies take seconds to compress.
                     content = await asyncio.to_thread(ENCODERS[encoding], content)
                     headers.append((b"content-encoding", encoding.encode()))
-                headers += [(b"content-length", str(len(content)).encode()), (b"vary", b"Accept-Encoding")]
+                headers += [
+                    (b"content-length", str(len(content)).encode()),
+                    (b"vary", b"Accept-Encoding"),
+                ]
                 await send({**start, "headers": headers})
                 message = {"type": "http.response.body", "body": content}
             await send(message)
