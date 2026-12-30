@@ -6,6 +6,7 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.server.providers.openapi import RouteMap, MCPType, OpenAPITool
 from mcp.types import ToolAnnotations
+from compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -190,8 +191,9 @@ if __name__ == "__main__":
         mcp.run()
     else:
         app = mcp.http_app(
-            middleware=[Middleware(AuthFromHeaderOrQueryParam)],
+            middleware=[Middleware(CompressionMiddleware), Middleware(AuthFromHeaderOrQueryParam)],
             stateless_http=True,
+            json_response=True,
         )
         import uvicorn
         uvicorn.run(app, host="0.0.0.0", port=8080)
