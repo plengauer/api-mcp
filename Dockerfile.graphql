@@ -2,7 +2,7 @@ FROM python:3.15.3-slim
 
 WORKDIR /app
 
-COPY requirements.graphql.txt api-graphql-mcp.py .
+COPY requirements.graphql.txt api-graphql-mcp.py response_compression.py ./
 RUN pip install --no-cache-dir -r requirements.graphql.txt && opentelemetry-bootstrap -a install
 
 COPY requirements.graphql.txt graphql-schema.jso[n] ./
