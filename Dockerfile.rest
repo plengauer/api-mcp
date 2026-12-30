@@ -1,3 +1,12 @@
+FROM python:3.15.3-slim AS spec
+
+WORKDIR /spec
+
+ARG API_MCP_OPENAPI_SPEC_SOURCE
+ADD ${API_MCP_OPENAPI_SPEC_SOURCE:-openapi.json} raw.json
+COPY scripts/prepare-openapi-spec.py .
+RUN python prepare-openapi-spec.py file:///spec/raw.json openapi.json
+
 FROM python:3.15.3-slim
 
 WORKDIR /app
@@ -5,7 +14,7 @@ WORKDIR /app
 COPY requirements.rest.txt api-rest-mcp.py .
 RUN pip install --no-cache-dir -r requirements.rest.txt && opentelemetry-bootstrap -a install
 
-COPY openapi.json .
+COPY --from=spec /spec/openapi.json .
 ENV API_MCP_OPENAPI_SPEC_PATH=openapi.json
 
 ARG API_MCP_BASE_URL
