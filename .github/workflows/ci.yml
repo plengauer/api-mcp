@@ -200,9 +200,36 @@ jobs:
           secrets_to_redact: ${{ github.token }}
       - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
         run: exit 1          
+  tag:
+    runs-on: ubuntu-latest
+    needs: [test-all]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: plengauer/opentelemetry-github/actions/instrument/job@b3da7d513f663344c9eb3f054b62e764f678a9d5 # v5.70.0
+        env:
+          OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+          OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+        with:
+          secrets_to_redact: |-
+            ${{ github.token }}
+            ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          printf '%s' "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "Tag v$version already exists"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$version" -f sha="$GITHUB_SHA"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
   publish:
     runs-on: ubuntu-latest
-    needs: [setup-matrix, test-all]
+    needs: [setup-matrix, test-all, tag]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     strategy:
       matrix: ${{ fromJson(needs.setup-matrix.outputs.matrix) }}
