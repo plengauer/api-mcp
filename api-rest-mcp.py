@@ -6,6 +6,7 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.server.providers.openapi import RouteMap, MCPType, OpenAPITool
 from mcp.types import ToolAnnotations
+from oauth_shim import OAuthShim
 from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -196,4 +197,4 @@ if __name__ == "__main__":
             json_response=True,
         )
         import uvicorn
-        uvicorn.run(app, host="0.0.0.0", port=8080)
+        uvicorn.run(OAuthShim(app), host="0.0.0.0", port=8080)

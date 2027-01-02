@@ -178,6 +178,7 @@ from urllib.parse import parse_qs
 import graphql_mcp.server as graphql_mcp_server
 from graphql_mcp.server import GraphQLMCP
 from mcp.types import ToolAnnotations
+from oauth_shim import OAuthShim
 from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -562,4 +563,4 @@ if __name__ == "__main__":
         else:
             _log("No baked schema, MCP will be built from live introspection on the first request")
             app = _LazyMCPApp()
-        uvicorn.run(_LogErrorBodies(app), host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
+        uvicorn.run(OAuthShim(_LogErrorBodies(app)), host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))

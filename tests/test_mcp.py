@@ -1,4 +1,7 @@
 import os
+from urllib.parse import parse_qs
+
+import httpx
 import pytest
 from fastmcp import Client
 
@@ -82,3 +85,35 @@ async def test_mcp_tools_are_classified_read_or_write():
     )
     assert reads, "no tool is classified as a read"
     assert writes, "no tool is classified as a write"
+
+
+@pytest.mark.asyncio
+async def test_mcp_oauth_client_secret_works_as_bearer_token():
+    """Walk the OAuth flow of a client that has the token only as its secret."""
+    url, _, query = os.environ["MCP_URL"].partition("?")
+    token = parse_qs(query)["authorization"][0].removeprefix("Bearer ")
+    base = url.removesuffix("/mcp")
+    async with httpx.AsyncClient(timeout=60) as http:
+        challenge = await http.post(url)
+        assert challenge.status_code == 401
+        metadata_url = challenge.headers["WWW-Authenticate"].split('"')[1]
+        resource = (await http.get(metadata_url)).json()
+        server = (
+            await http.get(
+                resource["authorization_servers"][0]
+                + "/.well-known/oauth-authorization-server"
+            )
+        ).json()
+        page = await http.get(
+            server["authorization_endpoint"],
+            params={"redirect_uri": "https://client.example/callback"},
+        )
+        assert page.status_code == 200
+        issued = await http.post(
+            server["token_endpoint"],
+            data={"client_id": "dummy", "client_secret": token},
+        )
+        assert issued.status_code == 200
+    assert resource["resource"] == f"{base}/mcp"
+    async with Client(url, auth=issued.json()["access_token"]) as client:
+        assert await client.list_tools()
