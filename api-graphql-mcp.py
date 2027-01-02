@@ -2,7 +2,7 @@ import asyncio
 import os
 import inspect
 import json
-from oauth_shim import OAuthShim
+from flask_oauth2bearer import OAuth2Bearer
 
 # --- Patches for graphql_mcp to handle huge schemas like GitHub ---
 # Without these, GraphQLMCP.from_remote_url() never returns on the GitHub
@@ -563,4 +563,12 @@ if __name__ == "__main__":
         else:
             _log("No baked schema, MCP will be built from live introspection on the first request")
             app = _LazyMCPApp()
-        uvicorn.run(OAuthShim(_LogErrorBodies(app)), host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
+        # outside the error logger, so a token request is never logged
+        app = OAuth2Bearer(
+            _LogErrorBodies(app),
+            path="/mcp",
+            query_param="authorization",
+            challenge=not os.environ.get("HTTP_AUTHORIZATION"),
+            trust_proxy=True,
+        )
+        uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8080")))
