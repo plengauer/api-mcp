@@ -26,16 +26,16 @@ def _flask_app():
         return {"error": "unauthorized"}, 401
 
     for path in MCP_PATHS:
-        app.add_url_rule(
-            path, path, unauthorized, methods=["GET", "POST", "DELETE"]
-        )
+        app.add_url_rule(path, path, unauthorized, methods=["GET", "POST", "DELETE"])
     # TLS ends in front of the container, so take scheme and host as forwarded.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
     return app
 
 
 def _has_token(scope):
-    if any(name.lower() == b"authorization" and value for name, value in scope["headers"]):
+    if any(
+        name.lower() == b"authorization" and value for name, value in scope["headers"]
+    ):
         return True
     query = parse_qs(scope.get("query_string", b"").decode("latin-1"))
     return bool(query.get("authorization") or os.environ.get("HTTP_AUTHORIZATION"))
@@ -57,4 +57,6 @@ class OAuthShim:
         if path.startswith(("/.well-known/oauth-", "/oauth2bearer/")):
             return True
         # OPTIONS is a CORS preflight, which never carries credentials
-        return path in MCP_PATHS and scope["method"] != "OPTIONS" and not _has_token(scope)
+        return (
+            path in MCP_PATHS and scope["method"] != "OPTIONS" and not _has_token(scope)
+        )

@@ -2,6 +2,7 @@ import asyncio
 import os
 import inspect
 import json
+from oauth_shim import OAuthShim
 
 # --- Patches for graphql_mcp to handle huge schemas like GitHub ---
 # Without these, GraphQLMCP.from_remote_url() never returns on the GitHub
@@ -178,7 +179,6 @@ from urllib.parse import parse_qs
 import graphql_mcp.server as graphql_mcp_server
 from graphql_mcp.server import GraphQLMCP
 from mcp.types import ToolAnnotations
-from oauth_shim import OAuthShim
 from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
