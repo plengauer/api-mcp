@@ -6,6 +6,7 @@ import httpx2
 from fastmcp import FastMCP
 from fastmcp.server.providers.openapi import RouteMap, MCPType, OpenAPITool
 from mcp.types import ToolAnnotations
+from flask_oauth2bearer import OAuth2Bearer
 from response_compression import CompressionMiddleware
 from starlette.middleware import Middleware
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -196,4 +197,11 @@ if __name__ == "__main__":
             json_response=True,
         )
         import uvicorn
+        app = OAuth2Bearer(
+            app,
+            path="/mcp",
+            query_param="authorization",
+            challenge=not os.environ.get("HTTP_AUTHORIZATION"),
+            trust_proxy=True,
+        )
         uvicorn.run(app, host="0.0.0.0", port=8080)
